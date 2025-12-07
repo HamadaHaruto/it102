@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Type Seattle</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+    <div id="welcomeScreen" class="glass-card welcome-screen">
+        <h1>Type Seattle</h1>
+        <button id="startBtn" class="start-button">Start</button>
+    </div>
+
+    <div id="countdownScreen" class="glass-card countdown-screen hidden">
+        <h2>Get Ready!</h2>
+        <div id="countdown" class="countdown-number">3</div>
+    </div>
+
+    <div id="gameScreen" class="glass-card game-screen hidden">
+        <div id="word" class="word-display">Press Start to begin</div>
+        <div id="feedback" class="feedback"></div>
+        <div id="score" class="stat">Score: 0</div>
+        <div id="mistakes" class="stat">Mistakes: 0</div>
+        <div id="timer" class="stat timer">Time left: 30 seconds</div>
+        <button id="playAgainBtn" class="start-button hidden">Play Again</button>
+    </div>
+
+    <script src="../js/script.js"></script>
+</body>
+</html>
+

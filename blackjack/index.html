@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackjack Game</title>
+    <!-- Link to your external CSS -->
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1>Blackjack Game</h1>
+        <form name="userForm" id="userForm" style="display: block;">
+            Enter your name: <input type="text" id="username">
+            <input type="button" value="Start Game" onclick="startGame()">
+        </form>
+    </div>
+
+    <div id="gameArea" style="display: none;">
+        <h2 id="welcomeMessage"></h2>
+
+        <div>
+            <h3>Dealer's Cards:</h3>
+            <div id="dealerCards" class="cards"></div>
+        </div>
+
+        <div>
+            <h3>Your Cards:</h3>
+            <div id="playerCards" class="cards"></div>
+        </div>
+
+        <div id="buttons">
+            <button id="hitButton" onclick="hit()">Hit</button>
+            <button id="standButton" onclick="stand()">Stand</button>
+        </div>
+
+            <h3 id="resultMessage"></h3>
+
+            <button onclick="returnToForm()">Return to Form</button>
+    </div>
+
+<script>
+    let deck = [];
+    let playerHand = [];
+    let dealerHand = [];
+
+    function createDeck() {
+        const suits = ["clubs", "diamonds", "hearts", "spades"];
+        const values = [
+        {name: "2", value: 2}, {name: "3", value: 3}, {name: "4", value: 4},
+        {name: "5", value: 5}, {name: "6", value: 6}, {name: "7", value: 7},
+        {name: "8", value: 8}, {name: "9", value: 9}, {name: "10", value: 10},
+        {name: "jack", value: 10}, {name: "queen", value: 10}, {name: "king", value: 10},
+        {name: "ace", value: 11}
+        ];
+
+        deck = [];
+        for (let suit of suits) {
+            for (let val of values) {
+            deck.push({
+                name: `${val.name}_of_${suit}`,
+                value: val.value,
+                img: `images/${val.name}_of_${suit}.svg`
+            });
+            }
+        }
+    }
+
+    function shuffleDeck() {
+        for (let i = deck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+    }
+
+    function dealInitialCards() {
+        playerHand = [deck.pop(), deck.pop()];
+        dealerHand = [deck.pop(), deck.pop()];
+
+        renderCards("playerCards", playerHand);
+        renderCards("dealerCards", [dealerHand[0], {img: "images/back.png"}]); // hide dealer’s 2nd card
+    }
+
+    function renderCards(containerId, hand) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        hand.forEach(card => {
+        const img = document.createElement("img");
+        img.src = card.img;
+        img.classList.add("card");
+        container.appendChild(img);
+        });
+    }
+
+    function calculateHandValue(hand) {
+        let value = hand.reduce((sum, card) => sum + card.value, 0);
+        let aces = hand.filter(card => card.name && card.name.startsWith("ace")).length;
+
+        while (value > 21 && aces > 0) {
+        value -= 10;
+        aces--;
+        }
+        return value;
+    }
+
+    function hit() {
+        playerHand.push(deck.pop());
+        renderCards("playerCards", playerHand);
+
+        if (calculateHandValue(playerHand) > 21) {
+            document.getElementById("resultMessage").textContent = "Bust! Dealer wins.";
+            disableButtons();
+        }
+    }
+
+    function stand() {
+        renderCards("dealerCards", dealerHand);
+
+        while (calculateHandValue(dealerHand) < 17) {
+            dealerHand.push(deck.pop());
+            renderCards("dealerCards", dealerHand);
+        }
+
+        checkWinner();
+    }
+
+    function checkWinner() {
+        const playerValue = calculateHandValue(playerHand);
+        const dealerValue = calculateHandValue(dealerHand);
+
+    let result = "";
+    if (dealerValue > 21 || playerValue > dealerValue) {
+        result = "You win!";
+    } else if (playerValue < dealerValue) {
+        result = "Dealer wins!";
+    } else {
+        result = "It's a tie!";
+    }
+        document.getElementById("resultMessage").textContent = result;
+        disableButtons();
+    }
+
+    function disableButtons() {
+        document.getElementById("hitButton").disabled = true;
+        document.getElementById("standButton").disabled = true;
+    }
+
+    function startGame() {
+        const usernameInput = document.getElementById("username");
+        const username = usernameInput.value.trim();
+        const nameRegex = /^[A-Za-z\s]+$/;
+
+        if (username === "" || !nameRegex.test(username)) {
+        alert("Please enter a valid name (letters and spaces only).");
+        return;
+        }
+
+        document.getElementById("userForm").style.display = "none";
+        document.getElementById("gameArea").style.display = "block";
+        document.getElementById("welcomeMessage").textContent = `Welcome, ${username}! Let's play Blackjack.`;
+
+        createDeck();
+        shuffleDeck();
+        dealInitialCards();
+
+        document.getElementById("hitButton").disabled = false;
+        document.getElementById("standButton").disabled = false;
+        document.getElementById("resultMessage").textContent = "";
+    }
+
+    function returnToForm() {
+        document.getElementById("gameArea").style.display = "none";
+        document.getElementById("userForm").style.display = "block";
+        document.getElementById("username").value = "";
+        document.getElementById("welcomeMessage").textContent = "";
+    }
+    </script>
+</body>
+</html>
